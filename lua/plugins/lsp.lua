@@ -126,8 +126,29 @@ return {
         },
       })
 
+      -- Prefer the repo's own oxlint over Mason's copy. The stock lspconfig cmd
+      -- only checks <root_dir>/node_modules/.bin, which misses hoisted binaries
+      -- in pnpm monorepos (root_dir resolves to the app, oxlint lives at the
+      -- workspace root), so walk upward through every ancestor before falling
+      -- back to PATH (Mason).
+      vim.lsp.config.oxlint = vim.tbl_deep_extend('force', vim.lsp.config.oxlint or {}, {
+        cmd = function(dispatchers, config)
+          local cmd = 'oxlint'
+          if (config or {}).root_dir then
+            for dir in vim.fs.parents(vim.fs.joinpath(config.root_dir, '_')) do
+              local local_cmd = vim.fs.joinpath(dir, 'node_modules', '.bin', 'oxlint')
+              if vim.fn.executable(local_cmd) == 1 then
+                cmd = local_cmd
+                break
+              end
+            end
+          end
+          return vim.lsp.rpc.start({ cmd, '--lsp' }, dispatchers)
+        end,
+      })
+
       -- Enable all servers
-      for _, server in ipairs({ 'lua_ls', 'ts_ls', 'pylsp', 'cssls', 'html', 'eslint', 'css_variables', 'cssmodules_ls', 'somesass_ls', 'oxc', 'yamlls' }) do
+      for _, server in ipairs({ 'lua_ls', 'ts_ls', 'pylsp', 'cssls', 'html', 'eslint', 'css_variables', 'cssmodules_ls', 'somesass_ls', 'oxlint', 'yamlls' }) do
         vim.lsp.enable(server)
       end
 
