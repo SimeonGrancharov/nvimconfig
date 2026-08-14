@@ -19,13 +19,6 @@ return {
     },
     sync_root_with_cwd = true,
     respect_buf_cwd = true,
-    experimental = {
-      actions = {
-        open_file = {
-          relative_path = true,
-        },
-      },
-    },
   },
   keys = {
     { '<C-t>', function()

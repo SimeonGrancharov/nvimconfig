@@ -45,7 +45,8 @@ function M.open(cmd)
   local buf = vim.api.nvim_create_buf(false, true)
   local win = vim.api.nvim_open_win(buf, true, float_win_opts())
 
-  vim.fn.termopen(cmd, {
+  vim.fn.jobstart(cmd, {
+    term = true,
     on_exit = function()
       vim.schedule(function()
         if vim.api.nvim_win_is_valid(win) then
@@ -77,7 +78,8 @@ function M.toggle(cmd)
   vim.bo[buf].bufhidden = "hide"
   local win = vim.api.nvim_open_win(buf, true, float_win_opts())
 
-  vim.fn.termopen(cmd, {
+  vim.fn.jobstart(cmd, {
+    term = true,
     on_exit = function()
       vim.schedule(function()
         local s = toggle_terms[cmd]
