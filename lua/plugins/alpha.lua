@@ -52,8 +52,11 @@ return {
 
         -- Get battery percentage (macOS)
         local battery_handle = io.popen("pmset -g batt | grep -Eo \"\\d+%\" | cut -d% -f1")
-        local battery = battery_handle:read("*a")
-        battery_handle:close()
+        local battery = ""
+        if battery_handle then
+          battery = battery_handle:read("*a") or ""
+          battery_handle:close()
+        end
         local battery_info = battery ~= "" and string.format("🔋    Battery:  %s%%", battery:gsub("\n", "")) or
             "🔋    Battery:  N/A"
 

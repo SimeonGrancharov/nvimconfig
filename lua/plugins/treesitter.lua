@@ -29,6 +29,9 @@ return {
 
       require("nvim-treesitter").install(parsers)
 
+      -- was declared as a dependency but never set up, so it did nothing
+      require("nvim-ts-autotag").setup({})
+
       -- Enable treesitter highlighting for all installed parsers
       vim.api.nvim_create_autocmd("FileType", {
         callback = function(args)

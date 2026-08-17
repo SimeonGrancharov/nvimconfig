@@ -47,42 +47,6 @@ vim.opt.signcolumn = 'yes'
 -- login shell
 vim.opt.shell = 'zsh --login'
 
--- Force transparent backgrounds for all floating windows
-vim.api.nvim_create_autocmd({ "FileType", "BufEnter", "BufWinEnter" }, {
-  callback = function()
-    vim.api.nvim_set_hl(0, "NormalFloat", { bg = "none" })
-    vim.api.nvim_set_hl(0, "FloatBorder", { bg = "none" })
-    vim.api.nvim_set_hl(0, "FzfLuaNormal", { bg = "none" })
-    vim.api.nvim_set_hl(0, "FzfLuaPreviewNormal", { bg = "none" })
-    vim.api.nvim_set_hl(0, "TroubleNormal", { bg = "none" })
-    vim.api.nvim_set_hl(0, "TroubleNormalNC", { bg = "none" })
-  end,
-})
-
--- Remove unused + organize imports on save (synchronous)
--- vim.api.nvim_create_autocmd("BufWritePre", {
---   group = vim.api.nvim_create_augroup("ts_imports", { clear = true }),
---   pattern = { "*.ts", "*.tsx" },
---   callback = function()
---     local actions = { "source.removeUnused.ts", "source.organizeImports.ts" }
---
---     for _, actionKind in ipairs(actions) do
---       local params = vim.lsp.util.make_range_params()
---       params.context = { only = { actionKind } }
---
---       local result = vim.lsp.buf_request_sync(0, "textDocument/codeAction", params, 1000)
---       if result then
---         for _, res in pairs(result) do
---           for _, action in pairs(res.result or {}) do
---             if action.edit then
---               vim.lsp.util.apply_workspace_edit(action.edit, "utf-8")
---             elseif type(action.command) == "table" then
---               vim.lsp.buf.execute_command(action.command)
---             end
---           end
---         end
---       end
---     end
---   end,
--- })
+-- Float/panel transparency lives in one place: plugins/colorscheme.lua
+-- (rose-pine highlight_groups + its ColorScheme autocmd)
 

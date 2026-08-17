@@ -181,23 +181,6 @@ return {
         vim.lsp.enable(server)
       end
 
-      -- Floating window styling
-      vim.api.nvim_set_hl(0, "NormalFloat", {
-        bg = "#32302f",
-        fg = "#d5c4a1"
-      })
-
-      vim.api.nvim_set_hl(0, "FloatBorder", {
-        bg = "#32302f",
-        fg = "#bdae93"
-      })
-
-      vim.api.nvim_set_hl(0, "FloatTitle", {
-        bg = "#32302f",
-        fg = "#fb4934",
-        bold = true
-      })
-
       -- Override vim's default floating window creation
       local orig_util_open_floating_preview = vim.lsp.util.open_floating_preview
 

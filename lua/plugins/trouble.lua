@@ -21,24 +21,7 @@ return {
       },
     },
   },
-  config = function(_, opts)
-    require("trouble").setup(opts)
-
-    -- Set highlights after colorscheme loads
-    vim.api.nvim_create_autocmd("ColorScheme", {
-      pattern = "*",
-      callback = function()
-        vim.api.nvim_set_hl(0, "TroubleNormal", { bg = "none" })
-        vim.api.nvim_set_hl(0, "TroubleNormalNC", { bg = "none" })
-      end,
-    })
-
-    -- Apply immediately if colorscheme is already loaded
-    vim.schedule(function()
-      vim.api.nvim_set_hl(0, "TroubleNormal", { bg = "none" })
-      vim.api.nvim_set_hl(0, "TroubleNormalNC", { bg = "none" })
-    end)
-  end,
+  -- transparency highlights live in plugins/colorscheme.lua
    keys = {
       {
         "<leader>xx",

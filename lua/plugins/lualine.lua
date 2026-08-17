@@ -35,17 +35,18 @@ return {
         return string.format("%s %s%%%%", icon, percent)
       end
 
-      -- Cache last known percent to avoid recursion
-      local last_battery_percent = 100
+      -- get_battery_status forks pmset; lualine refreshes every second, so
+      -- cache the result and only re-run it every 30s
+      local cached_battery = { value = "", checked_at = 0 }
 
       local battery_component = {
         function()
-          local status = get_battery_status()
-          if status ~= "" then
-            local percent = tonumber(status:match("(%d+)%%"))
-            if percent then last_battery_percent = percent end
+          local now = os.time()
+          if now - cached_battery.checked_at >= 30 then
+            cached_battery.value = get_battery_status()
+            cached_battery.checked_at = now
           end
-          return status
+          return cached_battery.value
         end,
       }
 
