@@ -1,6 +1,9 @@
 return {
   {
     "nvim-treesitter/nvim-treesitter",
+    -- config below uses the main-branch rewrite API (require("nvim-treesitter").install);
+    -- pin the branch so an upstream default-branch change can't break it
+    branch = "main",
     lazy = false,
     build = ":TSUpdate",
     dependencies = {

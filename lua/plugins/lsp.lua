@@ -15,8 +15,12 @@ return {
     dependencies = { "williamboman/mason.nvim" },
     config = function()
       require('mason-lspconfig').setup({
+        -- ts_ls stays installed but must not auto-start: typescript is served
+        -- by the repo's native TS 7 LSP (tsc --lsp), see the 'tsc' config below
+        automatic_enable = {
+          exclude = { 'ts_ls' },
+        },
         ensure_installed = {
-          'ts_ls',
           'eslint',
           'html',
           'lua_ls',
@@ -82,12 +86,37 @@ return {
         },
       })
 
-      vim.lsp.config.ts_ls = vim.tbl_deep_extend('force', vim.lsp.config.ts_ls or {}, {
-        init_options = {
-          preferences = {
-            importModuleSpecifierPreference = 'non-relative',
-          }
-        }
+      -- Native TypeScript 7 LSP (tsc --lsp). The stock lspconfig cmd resolves
+      -- <root_dir>/node_modules/.bin/tsc, so the repo's own TS version is used.
+      -- The stock lspconfig tsc config enables inlay hints; keep them off so
+      -- inlay hints (enabled per-buffer by react-compiler-marker) only show
+      -- the react-compiler markers, not type annotations. lspconfig moved the
+      -- settings namespace from `typescript` to `js/ts` (commit fbaef615), so
+      -- set the disables under both keys to survive plugin updates either way.
+      local tsc_disabled_inlay_hints = {
+        parameterNames = { enabled = 'none' },
+        parameterTypes = { enabled = false },
+        variableTypes = { enabled = false },
+        propertyDeclarationTypes = { enabled = false },
+        functionLikeReturnTypes = { enabled = false },
+        enumMemberValues = { enabled = false },
+      }
+
+      vim.lsp.config.tsc = vim.tbl_deep_extend('force', vim.lsp.config.tsc or {}, {
+        settings = {
+          typescript = {
+            preferences = {
+              importModuleSpecifier = 'non-relative',
+            },
+            inlayHints = tsc_disabled_inlay_hints,
+          },
+          ['js/ts'] = {
+            inlayHints = tsc_disabled_inlay_hints,
+            -- newer lspconfig also enables these by default; keep them off
+            referencesCodeLens = { enabled = false },
+            implementationsCodeLens = { enabled = false },
+          },
+        },
       })
 
       -- Configure pylsp (Python LSP Server with Jedi)
@@ -148,7 +177,7 @@ return {
       })
 
       -- Enable all servers
-      for _, server in ipairs({ 'lua_ls', 'ts_ls', 'pylsp', 'cssls', 'html', 'eslint', 'css_variables', 'cssmodules_ls', 'somesass_ls', 'oxlint', 'yamlls' }) do
+      for _, server in ipairs({ 'lua_ls', 'tsc', 'pylsp', 'cssls', 'html', 'eslint', 'css_variables', 'cssmodules_ls', 'somesass_ls', 'oxlint', 'yamlls' }) do
         vim.lsp.enable(server)
       end
 
@@ -193,6 +222,19 @@ return {
       local cmp_select = { behavior = cmp.SelectBehavior.Select }
 
       cmp.setup({
+        -- Without an expander, snippet-bearing LSP completions insert raw
+        -- $1 placeholders into the buffer
+        snippet = {
+          expand = function(args)
+            require('luasnip').lsp_expand(args.body)
+          end,
+        },
+        formatting = {
+          format = function(entry, vim_item)
+            vim_item = require('lspkind').cmp_format({ mode = 'symbol_text', maxwidth = 50 })(entry, vim_item)
+            return require('tailwindcss-colorizer-cmp').formatter(entry, vim_item)
+          end,
+        },
         window = {
           completion = cmp.config.window.bordered({
             border = 'rounded',

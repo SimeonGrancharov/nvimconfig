@@ -1,9 +1,10 @@
 return {
   "j-hui/fidget.nvim",
-  tag = "legacy",
   opts = {
-    text = {
-      spinner = "dots",
+    progress = {
+      display = {
+        progress_icon = { pattern = "dots", period = 1 },
+      },
     },
   },
 }

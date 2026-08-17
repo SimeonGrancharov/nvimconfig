@@ -14,15 +14,19 @@ return {
   keys = {
     -- Navigation
     { ']c', function()
-      if vim.wo.diff then return ']c' end
-      vim.schedule(function() require('gitsigns').next_hunk() end)
-      return '<Ignore>'
-    end, expr = true, desc = "Next hunk" },
+      if vim.wo.diff then
+        vim.cmd.normal({ ']c', bang = true })
+      else
+        require('gitsigns').nav_hunk('next')
+      end
+    end, desc = "Next hunk" },
     { '[c', function()
-      if vim.wo.diff then return '[c' end
-      vim.schedule(function() require('gitsigns').prev_hunk() end)
-      return '<Ignore>'
-    end, expr = true, desc = "Previous hunk" },
+      if vim.wo.diff then
+        vim.cmd.normal({ '[c', bang = true })
+      else
+        require('gitsigns').nav_hunk('prev')
+      end
+    end, desc = "Previous hunk" },
 
     -- Actions
     { '<leader>hs', ':Gitsigns stage_hunk<CR>', mode = { 'n', 'v' }, desc = "Stage hunk" },

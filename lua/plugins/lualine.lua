@@ -7,7 +7,7 @@ return {
       local function get_battery_status()
         local ok, uname = pcall(function() return vim.loop.os_uname().sysname end)
         if not ok or uname ~= "Darwin" then
-          return "guz"
+          return ""
         end
 
         local handle = io.popen("pmset -g batt 2>/dev/null")

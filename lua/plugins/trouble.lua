@@ -56,7 +56,9 @@ return {
         desc = "Symbols (Trouble)",
       },
       {
-        "<leader>cl",
+        -- <leader>cl is taken by the console.log snippet in remap.lua (which
+        -- loads after lazy and used to silently shadow this mapping)
+        "<leader>xl",
         "<cmd>Trouble lsp toggle focus=false win.position=right<cr>",
         desc = "LSP Definitions / references / ... (Trouble)",
       },

@@ -2,24 +2,7 @@
 -- 🎭 Startup joke popup with noice
 local shown_startup_joke = false
 
-local function show_startup_joke()
-  if shown_startup_joke then
-    return
-  end
-  shown_startup_joke = true
-
-  -- Fetch joke immediately
-  local curl_cmd = 'curl -s -H "Accept: application/json" https://icanhazdadjoke.com/'
-  local handle = io.popen(curl_cmd)
-
-  if not handle then
-    vim.notify("🎭 Failed to fetch joke!", vim.log.levels.WARN)
-    return
-  end
-
-  local result = handle:read("*a")
-  handle:close()
-
+local function display_joke(result)
   -- Parse JSON manually (simple approach)
   local joke = result:match('"joke"%s*:%s*"([^"]+)"')
 
@@ -42,6 +25,27 @@ local function show_startup_joke()
     -- Fallback to regular notify
     vim.notify("🎭 Dad Joke: " .. joke, vim.log.levels.INFO)
   end
+end
+
+local function show_startup_joke()
+  if shown_startup_joke then
+    return
+  end
+  shown_startup_joke = true
+
+  -- Fetch async so a slow/absent network can never block startup
+  vim.system(
+    { "curl", "-s", "--max-time", "3", "-H", "Accept: application/json", "https://icanhazdadjoke.com/" },
+    { text = true },
+    function(out)
+      if out.code ~= 0 or not out.stdout or out.stdout == "" then
+        return
+      end
+      vim.schedule(function()
+        display_joke(out.stdout)
+      end)
+    end
+  )
 end
 
 -- Show joke on VimEnter
