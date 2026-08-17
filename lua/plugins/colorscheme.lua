@@ -71,8 +71,8 @@ return {
 
         -- General floating windows
         NormalFloat = { bg = "none" },
-        FloatBorder = { bg = "none" },
-        FloatTitle = { bg = "none" },
+        FloatBorder = { fg = "subtle", bg = "none" },
+        FloatTitle = { fg = "love", bg = "none", bold = true },
 
         -- YAML highlighting - more color variety
         ["@label.yaml"] = { fg = "iris", bold = true },           -- mapping keys (purple)
@@ -93,9 +93,11 @@ return {
       vim.api.nvim_create_autocmd("ColorScheme", {
         pattern = "*",
         callback = function()
-          -- Floating windows
+          -- Floating windows (nvim_set_hl replaces the whole group, so the
+          -- border needs its fg restated or it goes invisible)
           vim.api.nvim_set_hl(0, "NormalFloat", { bg = "none" })
-          vim.api.nvim_set_hl(0, "FloatBorder", { bg = "none" })
+          vim.api.nvim_set_hl(0, "FloatBorder", { fg = "#908caa", bg = "none" })
+          vim.api.nvim_set_hl(0, "FloatTitle", { fg = "#eb6f92", bg = "none", bold = true })
 
           -- Trouble
           vim.api.nvim_set_hl(0, "TroubleNormal", { bg = "none" })

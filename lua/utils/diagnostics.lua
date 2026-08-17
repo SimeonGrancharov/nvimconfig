@@ -41,7 +41,6 @@ function M.setup()
     warn  = "#f6c177", -- gold
     info  = "#9ccfd8", -- foam
     hint  = "#c4a7e7", -- iris
-    border = "#393552", -- overlay
   }
 
   -- Diagnostic text
@@ -56,10 +55,9 @@ function M.setup()
   vim.api.nvim_set_hl(0, "DiagnosticVirtualTextInfo",  { fg = colors.info })
   vim.api.nvim_set_hl(0, "DiagnosticVirtualTextHint",  { fg = colors.hint })
 
-  -- Floating popup styling
-  vim.api.nvim_set_hl(0, "NormalFloat",  { bg = colors.bg })
-  vim.api.nvim_set_hl(0, "FloatBorder",  { bg = colors.bg, fg = colors.border })
-  vim.api.nvim_set_hl(0, "FloatTitle",   { bg = colors.bg, fg = colors.err, bold = true })
+  -- Float styling intentionally NOT set here — this module runs after the
+  -- colorscheme, so anything set here silently wins over the transparency
+  -- config in plugins/colorscheme.lua (the single source for float highlights)
 end
 
 return M
