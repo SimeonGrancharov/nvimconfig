@@ -125,13 +125,24 @@ local function find_workspace_root(filepath)
   return nil
 end
 
+-- find_workspace_root walks the filesystem upward; cache the result per
+-- directory so switching between buffers doesn't re-stat the tree every time
+-- (false = "resolved, no workspace" so misses are cached too)
+local workspace_root_cache = {}
+
 vim.api.nvim_create_autocmd("BufEnter", {
   group = vim.api.nvim_create_augroup("auto_workspace_cwd", { clear = true }),
   callback = function()
     local bufpath = vim.api.nvim_buf_get_name(0)
     if bufpath == "" or vim.bo.buftype ~= "" then return end
 
-    local workspace_root = find_workspace_root(bufpath)
+    local dir = vim.fn.fnamemodify(bufpath, ":p:h")
+    local workspace_root = workspace_root_cache[dir]
+    if workspace_root == nil then
+      workspace_root = find_workspace_root(bufpath) or false
+      workspace_root_cache[dir] = workspace_root
+    end
+
     if workspace_root and workspace_root ~= vim.fn.getcwd() then
       vim.cmd("cd " .. vim.fn.fnameescape(workspace_root))
     end

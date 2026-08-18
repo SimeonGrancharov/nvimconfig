@@ -63,6 +63,11 @@ keymap.set({"n", "t"}, "<C-f>", function()
   end
 end, { desc = "Focus floating window" })
 
+-- comment toggling via neovim's builtin gc operator
+-- (replaces the archived nvim-comment plugin; remap=true so gcc/gc resolve)
+keymap.set("n", "<leader>c ", "gcc", { remap = true, desc = "Toggle comment" })
+keymap.set("v", "<leader>c ", "gc", { remap = true, desc = "Toggle comment" })
+
 -- console.log snippet
 keymap.set("n", "<leader>cl", function()
     vim.api.nvim_put({ "console.log('[MONKA]', )" }, "l", true, false)

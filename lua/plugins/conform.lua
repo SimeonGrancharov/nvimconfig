@@ -14,14 +14,18 @@ return {
         javascriptreact = { "oxfmt", "prettier", stop_after_first = true },
         typescriptreact = { "oxfmt", "prettier", stop_after_first = true },
         json = { "oxfmt", "prettier", stop_after_first = true },
-        jsonc = { "oxfmt" },
-        astro = { "oxfmt" },
-        markdown = { "oxfmt" },
+        jsonc = { "oxfmt", "prettier", stop_after_first = true },
+        astro = { "oxfmt", "prettier", stop_after_first = true },
+        markdown = { "oxfmt", "prettier", stop_after_first = true },
+      },
+      -- prettier on a cold daemon / big file can exceed conform's 1s default
+      default_format_opts = {
+        timeout_ms = 3000,
       },
     })
 
     vim.api.nvim_create_autocmd("BufWritePre", {
-      pattern = "*",
+      group = vim.api.nvim_create_augroup("conform_format_on_save", { clear = true }),
       callback = function(args)
         require("conform").format({ bufnr = args.buf })
       end,
