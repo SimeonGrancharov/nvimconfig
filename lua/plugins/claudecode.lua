@@ -13,6 +13,10 @@ return {
   dependencies = { "folke/snacks.nvim" },
   opts = {
     terminal_cmd = vim.fn.expand("~/.local/bin/claude"),
+    -- Claude Code's fullscreen renderer draws on the alternate screen, which
+    -- leaves the terminal buffer with no scrollback for <C-d>/<C-b> in normal
+    -- mode. Force the classic inline renderer inside Neovim.
+    env = { CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN = "1" },
     terminal = is_portrait_screen()
         and {
           provider = "snacks",

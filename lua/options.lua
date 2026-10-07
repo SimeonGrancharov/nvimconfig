@@ -1,6 +1,15 @@
 -- Set leader key BEFORE loading plugins
 vim.g.mapleader = ","
 
+-- macOS caps Unix socket paths at 104 bytes; the default $TMPDIR-based run dir
+-- plus a long username pushes plugin RPC sockets (fzf-lua) over it and
+-- serverstart() fails with "invalid argument". Use a short run dir instead.
+if not vim.env.XDG_RUNTIME_DIR and vim.fn.has("mac") == 1 then
+  local run_dir = "/tmp/nvim-" .. (vim.env.USER or "run")
+  vim.fn.mkdir(run_dir, "p", tonumber("700", 8))
+  vim.env.XDG_RUNTIME_DIR = run_dir
+end
+
 -- Enable true color support
 vim.opt.termguicolors = true
 
