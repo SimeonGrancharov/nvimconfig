@@ -24,35 +24,67 @@ local function find_web_root(start)
   return nil
 end
 
--- Build list: root + apps/* + packages/*
+local function exists(path)
+  return vim.loop.fs_stat(path) ~= nil
+end
+
+-- Backend workspaces, relative to the git root, in picker order. Auto-cwd
+-- picks the deepest one containing the opened file, so files in api/services
+-- land in api/services and everything else under api/ (lib, server...) in api.
+local BACKEND_WORKSPACES = {
+  { label = "api", path = "api" },
+  { label = "services", path = "api/services" },
+  { label = "websocket", path = "websocket" },
+}
+
+local function is_gradle_module(dir)
+  return exists(dir .. "/build.gradle") or exists(dir .. "/build.gradle.kts")
+end
+
+-- Sorted subdirectory names of `dir` (optionally filtered)
+local function list_subdirs(dir, filter)
+  local names = {}
+  local handle = vim.loop.fs_scandir(dir)
+  if not handle then return names end
+  while true do
+    local name, entry_type = vim.loop.fs_scandir_next(handle)
+    if not name then break end
+    if entry_type == "directory" and name:sub(1, 1) ~= "." and (not filter or filter(dir .. "/" .. name)) then
+      table.insert(names, name)
+    end
+  end
+  table.sort(names)
+  return names
+end
+
+-- Build list: root + apps/* + packages/* + gradle builds and their modules
 local function collect_workspaces()
   local cwd = vim.fn.getcwd()
-  local project_root = find_project_root(cwd)
-  local web_root = find_web_root(cwd) or (project_root .. "/web")
+  local project_root = find_project_root(cwd):gsub("/$", "")
+  local web_root = (find_web_root(cwd) or (project_root .. "/web")):gsub("/$", "")
 
   local entries = {
     { label = "🏠 root", path = project_root },
   }
 
-  local function scan(dir, icon)
-    if not vim.loop.fs_stat(dir) then return end
-    local handle = vim.loop.fs_scandir(dir)
-    if not handle then return end
-
-    while true do
-      local name, t = vim.loop.fs_scandir_next(handle)
-      if not name then break end
-      if t == "directory" then
-        table.insert(entries, {
-          label = icon .. " " .. name,
-          path = dir .. "/" .. name,
-        })
-      end
-    end
+  local function add(label, path)
+    table.insert(entries, { label = label, path = path })
   end
 
-  scan(web_root .. "/apps", "🚀")
-  scan(web_root .. "/packages", "📦")
+  for _, name in ipairs(list_subdirs(web_root .. "/apps")) do
+    add("🚀 " .. name, web_root .. "/apps/" .. name)
+  end
+  for _, name in ipairs(list_subdirs(web_root .. "/packages")) do
+    add("📦 " .. name, web_root .. "/packages/" .. name)
+  end
+
+  -- Backend: curated Gradle workspaces (see BACKEND_WORKSPACES)
+  for _, workspace in ipairs(BACKEND_WORKSPACES) do
+    local path = project_root .. "/" .. workspace.path
+    if is_gradle_module(path) then
+      add("☕ " .. workspace.label, path)
+    end
+  end
 
   return entries
 end
@@ -87,10 +119,13 @@ function M.pick()
             vim.cmd("cd " .. vim.fn.fnameescape(e.path))
             vim.notify("CWD → " .. e.path)
 
-            -- Auto-open package.json
-            local pkg = e.path .. "/package.json"
-            if vim.loop.fs_stat(pkg) then
-              vim.cmd("edit " .. vim.fn.fnameescape(pkg))
+            -- Auto-open the workspace manifest
+            for _, manifest in ipairs({ "package.json", "build.gradle.kts", "build.gradle" }) do
+              local manifest_path = e.path .. "/" .. manifest
+              if exists(manifest_path) then
+                vim.cmd("edit " .. vim.fn.fnameescape(manifest_path))
+                break
+              end
             end
 
             return
@@ -102,9 +137,7 @@ function M.pick()
 end
 
 -- Auto-change cwd when switching to a file in a different workspace
-local function find_workspace_root(filepath)
-  if not filepath or filepath == "" then return nil end
-
+local function find_web_workspace_root(filepath)
   local monorepo_root = find_web_root(vim.fn.fnamemodify(filepath, ":p:h"))
   if not monorepo_root then return nil end
 
@@ -123,6 +156,27 @@ local function find_workspace_root(filepath)
   end
 
   return nil
+end
+
+local function find_backend_workspace_root(filepath)
+  local file_dir = vim.fn.fnamemodify(filepath, ":p:h")
+  local project_root = find_project_root(file_dir):gsub("/$", "")
+
+  local best_match = nil
+  for _, workspace in ipairs(BACKEND_WORKSPACES) do
+    local path = project_root .. "/" .. workspace.path
+    local contains_file = file_dir == path or file_dir:find(path .. "/", 1, true) == 1
+    if contains_file and (not best_match or #path > #best_match) and is_gradle_module(path) then
+      best_match = path
+    end
+  end
+
+  return best_match
+end
+
+local function find_workspace_root(filepath)
+  if not filepath or filepath == "" then return nil end
+  return find_web_workspace_root(filepath) or find_backend_workspace_root(filepath)
 end
 
 -- find_workspace_root walks the filesystem upward; cache the result per

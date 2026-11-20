@@ -26,6 +26,7 @@ return {
           'lua_ls',
           'cssls',
           'yamlls',
+          'lemminx',
         },
       })
     end,
@@ -176,8 +177,10 @@ return {
         end,
       })
 
+      -- kotlin_lsp is started by kotlin.nvim (lua/plugins/kotlin.lua), not enabled here
+
       -- Enable all servers
-      for _, server in ipairs({ 'lua_ls', 'tsc', 'pylsp', 'cssls', 'html', 'eslint', 'css_variables', 'cssmodules_ls', 'somesass_ls', 'oxlint', 'yamlls' }) do
+      for _, server in ipairs({ 'lua_ls', 'tsc', 'pylsp', 'cssls', 'html', 'eslint', 'css_variables', 'cssmodules_ls', 'somesass_ls', 'oxlint', 'yamlls', 'lemminx' }) do
         vim.lsp.enable(server)
       end
 

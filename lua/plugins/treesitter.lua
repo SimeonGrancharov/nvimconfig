@@ -25,6 +25,10 @@ return {
         "markdown",
         "markdown_inline",
         "yaml",
+        "kotlin",
+        "java",
+        "groovy",
+        "xml",
       }
 
       require("nvim-treesitter").install(parsers)
