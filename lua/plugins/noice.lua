@@ -29,6 +29,9 @@ return {
           enabled = false,
         },
         lsp = {
+          progress = {
+            enabled = false, -- fidget handles LSP progress
+          },
           hover = {
             enabled = false,
           },
